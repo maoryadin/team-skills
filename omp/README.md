@@ -1,67 +1,81 @@
 # Team Skills for Oh My Pi
 
-Native OMP skills and agents. No installer, plugin, Python, npm package or Superpowers required. Tested with OMP 19.7.0. Use an existing, authenticated OMP profile. Git is recommended for workspace checks and required for Git isolation.
+`team-skills@maoryadin` is a user-scoped OMP marketplace plugin. It ships Markdown skills, agent definitions and JSON schemas, with no extension code, installer or extra runtime dependencies. Tested with OMP 19.7.0. Use Git and an OMP profile with model access for live tasks. For a named profile set `OMP_PROFILE` consistently in the importing shell.
 
 ## Install
 
-These steps are for an OMP agent or a person. Paths on the left below are relative to this `omp/` directory. This is a **global, per-profile** import, not a project `.omp/` setup. The repository is not a Skillshare registry package.
-
-### 1. Check the destination
-
-- Record the source revision with `git rev-parse HEAD`. Check `omp --version` and `omp config path`. The latter prints the active **agent directory**, usually `~/.omp/agent`; call it `DEST`. For a named profile use that same profile for every command, e.g. set `OMP_PROFILE=work` in the importing shell.
-- From outside the clone and any project, check `omp skill list --json` and inspect existing names at the destinations below. Review only relevant settings using `omp config get <key> --json` and filter `omp config list --scope global --json` to the example's keys to distinguish saved values from defaults. Never print a full user config, tokens or credentials.
-- Check all conflicts **before** copying. Skip byte-identical entries. If a destination is a link, differs, or an existing provider owns the same name, stop and ask how to resolve it. Never overwrite unrelated files or follow unexpected links. Back up any approved replacements and the active config privately outside the repo and discovery paths.
-
-### 2. Copy the native resources
-
-Create missing `DEST/skills/` and `DEST/agents/` directories. Copy each of these entries directly, including every reference and JSON schema. Do not nest them under `omp/` in the destination.
-
-| Source | Destination |
-| --- | --- |
-| `skills/team/` | `DEST/skills/team/` |
-| `skills/team-brainstorm/` | `DEST/skills/team-brainstorm/` |
-| `skills/team-research/` | `DEST/skills/team-research/` |
-| `skills/team-implement/` | `DEST/skills/team-implement/` |
-| `skills/team-review/` | `DEST/skills/team-review/` |
-| `agents/architect.md` | `DEST/agents/architect.md` |
-| `agents/researcher.md` | `DEST/agents/researcher.md` |
-| `agents/implementer.md` | `DEST/agents/implementer.md` |
-| `agents/tester.md` | `DEST/agents/tester.md` |
-
-### 3. Merge recommended settings
-
-Only when requested, apply [config.example.yml](config.example.yml) **by key**, never as a replacement file. These settings affect other tasks in the profile too. For supported unset scalar keys use `omp config set <key> <value>`, for example `omp config set task.maxConcurrency 9`. For the four custom `modelRoles` entries, merge only missing aliases into the existing mapping in `DEST/config.yml` (or the active `config.yaml`). Keep unrelated content and comments. Never send a partial object to a whole-map setter. Check alias chains for cycles first.
-
-- Preserve explicit user choices, lower limits, policy restrictions and project overrides. Report differences rather than overriding them. Skip unsupported options. Do not change provider credentials, default models, permissions, `task.perCallModelAllow` or existing agent overrides.
-- **Sizing:** nine concurrent workers is the recommended OMP ceiling, not a target. These skills normally cap at six or a lower runtime limit. Depth one keeps delegation with the lead. `autoParallel: suggest` is optional, can use a native judge on other prompts and can be left off to minimize cost.
-- **Routing:** `architect` and `researcher` use the local `@slow` role via `@architect` and `@research`; `implementer` and `tester` use `@task` via `@implement` and `@test`. The example does not pin a provider. Per-call selection is optional and limited to approved models; keep it off if required. No additional model allowlist is necessary.
-- **Shared checkout:** the recommended `task.isolation.enabled` is `false`. Parallel workers own disjoint paths; one owner edits each shared file. Existing profiles keep explicit overrides. To switch an older profile to this default, run `omp config set task.isolation.enabled false`. This leaves merge and apply preferences untouched. Without peer messaging, route reports through the lead.
-
-### 4. Verify
-
-From a second directory outside the clone and any project, run:
+Run `omp config path`, `omp skill list --json`, `omp plugin marketplace list` and `omp plugin list --json` outside a project. Check for existing user agents and skill names before installing. If you have manual copies, follow [migration](#migrate-manual-copies). If `maoryadin` points to another source, stop and resolve the conflict. Skip the `add` command if the correct source is already registered.
 
 ```sh
+omp plugin marketplace add maoryadin/team-skills
+omp plugin install team-skills@maoryadin
+```
+
+The default scope is the current user profile. Do not also copy or link `skills/` or `agents/`. Run `/reload-plugins` in open OMP sessions, or start fresh. Installing does not apply `config.example.yml`.
+
+## Migrate manual copies
+
+Manual files can silently shadow identical plugin entries. When a later release changes a skill, the updated copy may be namespaced while `/skill:team` still loads the old one. Project agents can also shadow plugin agents.
+
+1. Locate the active agent directory with `omp config path` (usually `~/.omp/agent`). Record the pre-install settings you will change. Check **only** these entries relative to that directory:
+   - `skills/team/`, `skills/team-brainstorm/`, `skills/team-research/`, `skills/team-implement/`, `skills/team-review/`
+   - `agents/architect.md`, `agents/implementer.md`, `agents/researcher.md`, `agents/tester.md`
+2. Install the plugin with the commands above. Use `omp plugin list --json` to locate its user `installPath`. Compare each existing entry to its matching path in that package, including nested references. Check for links and unexpected files. Stop on customizations or unknown ownership; never overwrite them.
+3. Move only confirmed manual copies into a private, dated backup **outside discovery paths**, preserving the `skills/` and `agents/` layout. Leave unrelated files alone. Do not edit the cache.
+4. Reload and [verify](#verify). Keep the backup until satisfied. If validation fails, disable or uninstall this plugin, restore only the backed-up paths to unoccupied destinations, then reload.
+
+## Profile settings
+
+When requested, merge [config.example.yml](config.example.yml) by key. Check supported values with `omp config get <key> --json` and filter `omp config list --scope global --json` to the relevant keys to distinguish saved settings from defaults. Do not print or replace the full configuration. Respect explicit values, project policy and lower limits. Skip unsupported settings and report differences.
+
+Use `omp config set <key> <value>` for scalar settings. Merge only missing aliases into `modelRoles` in the active `config.yml` (or existing `config.yaml`); never replace the mapping. Avoid alias cycles. Preserve credentials, permissions, default models, agent overrides and model allowlists.
+
+- `architect` and `researcher` use `@architect` and `@research` (recommended: `@slow`); `implementer` and `tester` use `@implement` and `@test` (recommended: `@task`). These aliases reuse local models. Per-call model selection is optional and restricted to approved models.
+- `task.maxConcurrency: 9` is a runtime ceiling, not a target. The skills normally cap at six or a lower runtime limit. Depth one keeps delegation with the lead. `autoParallel: suggest` can involve a judge on other prompts; leave it off to minimize overhead.
+- `task.isolation.enabled: false` uses a shared checkout with disjoint write scopes and a single owner for each shared file. To switch an older profile, use `omp config set task.isolation.enabled false`.
+
+## Updates
+
+For automatic updates on startup, run this once per profile **only if you trust all its marketplace sources**:
+
+```sh
+omp config set marketplace.autoUpdate auto
+```
+
+This affects all marketplace plugins in the profile. OMP refreshes catalogs older than 24 hours on a best-effort basis, not immediately after each push. Use `off` for manual control; on 19.7.0 the default `notify` logs availability rather than displaying a notification. Settings in the example are not reapplied by upgrades.
+
+For an immediate update, refresh the catalog first, then upgrade the plugin:
+
+```sh
+omp plugin marketplace update maoryadin
+omp plugin upgrade --dry-run
+omp plugin upgrade team-skills@maoryadin
+```
+
+The preview lists outdated plugins across marketplaces. Skip the last command if already current: naming a plugin forces a reinstall of the catalog version. Run `/reload-plugins` after an update, including automatic ones, to refresh cached agent definitions and skills together. Start a new session if the roster is stale.
+
+## Verify
+
+From outside the source checkout and projects with local overrides:
+
+```sh
+omp plugin list --json
 omp skill list --json
 omp read skill://team/references/orchestration.md
 omp read skill://team-implement/references/implementation.schema.json
-omp config get task.maxConcurrency --json
+omp render-system --tool task
 ```
 
-Check that all five names resolve exactly once to the intended paths without collision warnings. `hide: true` is intentional: the skills are explicitly invoked. Compare the copied trees and agents to their sources, verify each example key's effective value and report deviations. Do not enable a disabled tool or widen permissions just to pass verification.
-
-Start a **fresh OMP session**. Check the task roster for `architect`, `researcher`, `implementer` and `tester`; project agents can shadow user definitions. If a paid smoke test is authorized, try the first example below and confirm no worker was needed. Distinguish file checks from actual model runs.
-
-## Usage
+Confirm `team-skills@maoryadin` has the expected user version. All five bare names below must resolve under its `installPath` without duplicate warnings. `hide: true` is intentional. Check the four agent names and model mappings in the task roster. If missing, inspect provider restrictions and project overrides; do not widen permissions. Native discovery checks do not run models.
 
 | Command | Scope |
 | --- | --- |
-| `/skill:team Explain the purpose of this repository in one sentence. Do not edit.` | Select the shortest appropriate workflow |
-| `/skill:team-brainstorm Propose a minimal offline mode for this app.` | Proposal only |
-| `/skill:team-research Compare polling and streaming for our status updates.` | Evidence and recommendation only |
-| `/skill:team-implement Add a CSV export and test escaping and empty rows.` | Plan, implement, integrate and verify |
+| `/skill:team Explain this repository in one sentence. Do not edit.` | Shortest appropriate workflow |
+| `/skill:team-brainstorm Propose a minimal offline mode.` | Proposal only |
+| `/skill:team-research Compare polling and streaming for status updates.` | Evidence and recommendation only |
+| `/skill:team-implement Add CSV export and test escaping and empty rows.` | Plan, implement, integrate and verify |
 | `/skill:team-review Review staged changes for authorization regressions.` | Read-only review |
 
-## Update or uninstall
+## Disable or uninstall
 
-Record the installed commit and the keys you added. For updates, compare the installed files against that revision first. Replace only unchanged managed entries with the approved revision; ask about local edits. Repeat verification. To uninstall, remove only these unmodified imported entries, restore any backups and revert only settings added by this import that are still unchanged. Leave shared directories and unrelated configuration intact. Restart OMP.
+Use `omp plugin disable team-skills@maoryadin` and `omp plugin enable team-skills@maoryadin` for a reversible toggle. To remove just this user install, run `omp plugin uninstall --scope user team-skills@maoryadin`. Optionally run `omp plugin marketplace remove maoryadin` if nothing else uses the catalog. Removing the catalog alone does not uninstall plugins. Restore only settings you changed if still appropriate; for a previously unset update policy use `omp config reset marketplace.autoUpdate`. Reload or restart after changes.

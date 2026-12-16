@@ -1,19 +1,24 @@
 # Team Skills
 
-Five workflows for a coding agent: brainstorm a feature, research alternatives, implement a change, review a diff, or choose the shortest route from a goal. Start with one lead. Bring in specialists only for independent work or a fresh review.
+Five workflows for coding agents: brainstorm a feature, research alternatives, implement a change, review a diff, or choose the shortest route from a goal. Start with one lead and add specialists for independent work or a fresh review.
 
-Each supported harness has its own directory. Install only the one you use: skill discovery, task delegation, model routing and permissions differ between harnesses.
+Each harness owns its directory. Only [Oh My Pi (OMP)](omp/README.md) is supported today. The root [marketplace catalog](.omp-plugin/marketplace.json) serves the `omp/` plugin; future ports can live alongside it.
 
-| Harness | Instructions | Contents |
-| --- | --- | --- |
-| [Oh My Pi (OMP)](omp/README.md) | [Install and verify](omp/README.md#install) | Five skills, four specialist agents, recommended settings |
+## Install for Oh My Pi
 
-## Give this to another OMP agent
+If you previously copied the skills or agents manually, [migrate those copies](omp/README.md#migrate-manual-copies) instead of installing over them. For a new profile:
 
-> Import the OMP team skills globally for my active profile from `https://github.com/maoryadin/team-skills`. Read `omp/README.md` first. Install its five skills and four agents, merge the supported recommendations from `omp/config.example.yml`, preserve existing customizations and stricter limits, and verify discovery outside the clone. Report the source commit, any conflicts or skipped settings, and whether I need a new session. Do not change credentials, permissions, default models or allowlists.
+```sh
+omp plugin marketplace add maoryadin/team-skills
+omp plugin install team-skills@maoryadin
+```
 
-On a machine with GitHub access, `gh repo clone maoryadin/team-skills` obtains a local copy. For a reproducible install, give the agent a specific trusted commit to check out before importing.
+Run `/reload-plugins` in an open OMP session. For model roles, settings and automatic updates, see the [OMP guide](omp/README.md). The plugin does not write your configuration.
 
-## Other harnesses
+## Give this to an OMP agent on another machine
 
-Only OMP is implemented today. A future Claude Code or Codex port should live alongside `omp/`, with its own installation instructions and native agent definitions. Do not point another harness at the OMP files: they use OMP-specific tools and resource URIs.
+> Install `team-skills@maoryadin` from `https://github.com/maoryadin/team-skills` for my active OMP user profile. Follow `omp/README.md`, including the manual migration checks. Apply the supported recommendations from `omp/config.example.yml` and enable automatic marketplace updates, preserving explicit choices and stricter limits. Never overwrite credentials, default models, permissions, allowlists or local edits. Verify all five skills, four agents and the installed version. Report any differences and reload instructions.
+
+## Maintain a release
+
+For each OMP release, bump `version` in both `.omp-plugin/marketplace.json` and `omp/.omp-plugin/plugin.json` in the same commit as the changes. OMP checks the **catalog version**, not Git tags. Test installation and upgrades in a disposable profile before publishing. Avoid editing the installed cache: upgrades replace its contents.

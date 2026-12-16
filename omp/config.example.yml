@@ -1,5 +1,9 @@
 # Recommendations, not a replacement config. Merge missing supported keys only.
 # Applies to the active OMP profile, not just to these skills.
+# Opt in only for trusted sources: this updates ALL marketplace plugins.
+marketplace:
+  autoUpdate: auto
+
 skills:
   enabled: true
   enableSkillCommands: true
