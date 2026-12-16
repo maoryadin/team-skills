@@ -21,4 +21,6 @@ Run `/reload-plugins` in an open OMP session. For model roles, settings and auto
 
 ## Maintain a release
 
+See [AGENTS.md](AGENTS.md) for development and release instructions. Run `ruby .github/validate.rb` with OMP on your PATH to run the same package checks as [GitHub Actions](.github/workflows/validate.yml). Ruby is only needed for these maintainer checks, not to use the plugin.
+
 For each OMP release, bump `version` in both `.omp-plugin/marketplace.json` and `omp/.omp-plugin/plugin.json` in the same commit as the changes. OMP checks the **catalog version**, not Git tags. Test installation and upgrades in a disposable profile before publishing. Avoid editing the installed cache: upgrades replace its contents.

@@ -1,0 +1,37 @@
+name: Validate Team Skills
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  omp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install verified OMP CLI
+        env:
+          VERSION: '19.7.0'
+          SHA256: '105989583211dddb13a9c56c0e671f380e33f15ab7f7e4a04250e7eaa441a216'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP/bin"
+          curl --fail --silent --show-error --location --retry 2 \
+            "https://github.com/can1357/oh-my-pi/releases/download/v$VERSION/omp-linux-x64" -o omp
+          echo "$SHA256  omp" | sha256sum --check -
+          chmod +x omp
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Validate release and smoke-test the local marketplace
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
+        run: ruby .github/validate.rb
