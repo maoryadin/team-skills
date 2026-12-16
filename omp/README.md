@@ -35,7 +35,7 @@ Only when requested, apply [config.example.yml](config.example.yml) **by key**, 
 - Preserve explicit user choices, lower limits, policy restrictions and project overrides. Report differences rather than overriding them. Skip unsupported options. Do not change provider credentials, default models, permissions, `task.perCallModelAllow` or existing agent overrides.
 - **Sizing:** nine concurrent workers is the recommended OMP ceiling, not a target. These skills normally cap at six or a lower runtime limit. Depth one keeps delegation with the lead. `autoParallel: suggest` is optional, can use a native judge on other prompts and can be left off to minimize cost.
 - **Routing:** `architect` and `researcher` use the local `@slow` role via `@architect` and `@research`; `implementer` and `tester` use `@task` via `@implement` and `@test`. The example does not pin a provider. Per-call selection is optional and limited to approved models; keep it off if required. No additional model allowlist is necessary.
-- **Isolation:** only explicitly isolated tasks use it. With patch application enabled, successful isolated results can change the working tree automatically. Preserve manual integration settings if present. Without isolation, use disjoint ownership and serialize shared edits. Without peer messaging, route reports through the lead.
+- **Shared checkout:** the recommended `task.isolation.enabled` is `false`. Parallel workers own disjoint paths; one owner edits each shared file. Existing profiles keep explicit overrides. To switch an older profile to this default, run `omp config set task.isolation.enabled false`. This leaves merge and apply preferences untouched. Without peer messaging, route reports through the lead.
 
 ### 4. Verify
 

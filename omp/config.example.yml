@@ -16,9 +16,7 @@ task:
   perCallModel: "on"
   autoParallel: suggest
   isolation:
-    enabled: true
-    merge: patch
-    apply: true
+    enabled: false
 
 # Reuse local built-in roles. Do not replace existing assignments or create cycles.
 modelRoles:

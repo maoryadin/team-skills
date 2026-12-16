@@ -31,7 +31,7 @@ Honor the supplied schema. Otherwise report STATUS (done/partial/blocked) · CHA
 Per-item `task`: objective, owned paths, the contract pieces it implements or consumes, acceptance, verification command. `solutionSpace` describes openness (`one fix: guard in parse(), location given` vs `design open within slice`), not size.
 
 ## Isolation
-- Confirm `task.isolation.merge` and `task.isolation.apply` from effective settings (e.g. `omp config get` for each key, accounting for session overrides). Only use `isolated` when offered, in a compatible Git repo with verified patch mode. Branch mode can commit and stash; branch or unknown settings → omit isolation even with apply off. It contains incidental churn, never permits overlapping ownership. If isolation is explicitly required but unsafe, report the blocker.
+- Default to disjoint writes in the shared checkout. Only for requested isolation, check `omp config get task.isolation.enabled` and the live task schema. If disabled or `isolated` is absent, skip merge/apply checks. Otherwise verify effective `task.isolation.merge` and `task.isolation.apply` including session overrides. Require compatible Git, patch mode and known apply policy; branch mode can commit and stash. If required isolation is unavailable or unsafe, stop and report the blocker.
 - With patch mode verify the applied result (`task.isolation.apply: true`) or report retained artifacts. Never land an apply-off patch without explicit user authorization.
 - Isolated workspaces snapshot the current tree, including uncommitted user changes; the patch carries only the worker's delta.
 - Not available in plan mode or outside Git. Fallback: disjoint scopes, one owner per shared file, serialize conflicting edits. Ownership stays disjoint in every mode.
