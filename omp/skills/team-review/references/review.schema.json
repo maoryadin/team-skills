@@ -1,0 +1,20 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["status", "findings", "evidence", "risks"],
+  "properties": {
+    "status": {"type": "string", "enum": ["done", "partial", "blocked"]},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "risks": {"type": "array", "items": {"type": "string"}},
+    "findings": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["location", "severity", "confidence", "problem", "scenario", "impact", "attribution", "fix"],
+      "properties": {
+        "location": {"type": "string"},
+        "severity": {"type": "string", "enum": ["Critical", "High", "Medium", "Low"]},
+        "confidence": {"type": "string", "enum": ["High", "Medium"]},
+        "problem": {"type": "string"}, "scenario": {"type": "string"},
+        "impact": {"type": "string"}, "attribution": {"type": "string"}, "fix": {"type": "string"}
+      }
+    }}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["status", "proposal", "evidence", "assumptions", "risks", "scores"],
+  "properties": {
+    "status": {"type": "string", "enum": ["done", "partial", "blocked"]},
+    "proposal": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "risks": {"type": "array", "items": {"type": "string"}},
+    "scores": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["criterion", "score", "reason"],
+      "properties": {
+        "criterion": {"type": "string"},
+        "score": {"type": "integer", "minimum": 1, "maximum": 5},
+        "reason": {"type": "string"}
+      }
+    }}
+  }
+}

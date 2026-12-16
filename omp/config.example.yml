@@ -1,0 +1,28 @@
+# Recommendations, not a replacement config. Merge missing supported keys only.
+# Applies to the active OMP profile, not just to these skills.
+skills:
+  enabled: true
+  enableSkillCommands: true
+
+task:
+  batch: true
+  peerMessaging: true
+  structured: true
+  maxRecursionDepth: 1
+  maxConcurrency: 9
+  enableEffort: true
+  maxEffort: high
+  showResolvedModelBadge: true
+  perCallModel: "on"
+  autoParallel: suggest
+  isolation:
+    enabled: true
+    merge: patch
+    apply: true
+
+# Reuse local built-in roles. Do not replace existing assignments or create cycles.
+modelRoles:
+  architect: "@slow"
+  research: "@slow"
+  implement: "@task"
+  test: "@task"
